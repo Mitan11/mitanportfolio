@@ -1,7 +1,19 @@
 "use client";
 import React from "react";
+import Image from "next/image";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
+
+const getCloudinaryImageUrl = (src: string, width: number) => {
+  if (!/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(src)) {
+    return null;
+  }
+
+  return src.replace(
+    "/image/upload/",
+    `/image/upload/f_auto,q_auto,w_${width},c_limit/`
+  );
+};
 
 interface ProjectsSectionProps {
   id?: string;
@@ -80,6 +92,18 @@ export const ProjectCard = ({
   idx: number;
   onClick?: () => void;
 }) => {
+  const isStaticImage = typeof project.image === "object" && project.image !== null;
+  const imageSrc = isStaticImage ? project.image.src : project.image?.src || project.image;
+  const cloudinaryImageSrc = typeof imageSrc === "string"
+    ? getCloudinaryImageUrl(imageSrc, 1280)
+    : null;
+  const cardImageSrcSet = cloudinaryImageSrc
+    ? [640, 960, 1280].map((width) => {
+        const src = getCloudinaryImageUrl(imageSrc, width);
+        return `${src} ${width}w`;
+      }).join(", ")
+    : undefined;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 40 }}
@@ -96,11 +120,25 @@ export const ProjectCard = ({
         <div className="w-full relative rounded-2xl overflow-hidden shadow-sm bg-gray-100 aspect-video group-hover:shadow-lg transition-all duration-500">
           <div className="absolute inset-0 bg-[#2563eb]/10 mix-blend-overlay group-hover:opacity-0 transition-opacity duration-700 z-10 pointer-events-none"></div>
 
-          <img
-            src={project.image?.src || project.image}
-            alt={project.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-          />
+          {isStaticImage || (typeof imageSrc === "string" && imageSrc.startsWith("/")) ? (
+            <Image
+              src={isStaticImage ? project.image : imageSrc}
+              alt={project.title}
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              className="object-cover group-hover:scale-105 transition-transform duration-700"
+            />
+          ) : (
+            <img
+              src={cloudinaryImageSrc || imageSrc}
+              srcSet={cardImageSrcSet}
+              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              alt={project.title}
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+            />
+          )}
         </div>
 
         {/* Content Section */}
@@ -182,14 +220,33 @@ export const ProjectCard = ({
 };
 
 export const ProjectModalContent = ({ project }: { project: any }) => {
+  const isStaticImage = typeof project.image === "object" && project.image !== null;
+  const imageSrc = isStaticImage ? project.image.src : project.image?.src || project.image;
+  const cloudinaryImageSrc = typeof imageSrc === "string"
+    ? getCloudinaryImageUrl(imageSrc, 1600)
+    : null;
+
   return (
     <div className="flex flex-col gap-6 w-full text-left">
       <div className="w-full relative rounded-[1.5rem] overflow-hidden bg-gray-100 shadow-sm border border-gray-100">
-        <img
-          src={project.image?.src || project.image}
-          alt={project.title}
-          className="w-full h-auto object-cover max-h-[350px]"
-        />
+        {isStaticImage ? (
+          <Image
+            src={project.image}
+            alt={project.title}
+            width={project.image.width}
+            height={project.image.height}
+            sizes="(max-width: 700px) 100vw, 700px"
+            className="w-full h-auto object-cover max-h-[350px]"
+          />
+        ) : (
+          <img
+            src={cloudinaryImageSrc || imageSrc}
+            alt={project.title}
+            loading="lazy"
+            decoding="async"
+            className="w-full h-auto object-cover max-h-[350px]"
+          />
+        )}
       </div>
 
       <div className="flex flex-col gap-2">

@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 interface AboutSectionProps {
@@ -40,10 +41,12 @@ export const AboutBadge = ({ imageSrc }: { imageSrc: string }) => {
             <div className="w-8 h-2 bg-black/30 rounded-full shadow-inner"></div>
           </div>
           {/* Image Container */}
-          <div className="w-full aspect-[3/4] overflow-hidden rounded-xl bg-gray-800 border-2 border-transparent">
-            <img 
-              src={imageSrc} 
+          <div className="relative w-full aspect-[3/4] overflow-hidden rounded-xl bg-gray-800 border-2 border-transparent">
+            <Image
+              src={imageSrc}
               alt="Profile" 
+              fill
+              sizes="(max-width: 768px) 280px, 350px"
               className="w-full h-full object-cover"
             />
           </div>

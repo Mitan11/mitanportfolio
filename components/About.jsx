@@ -18,7 +18,7 @@ const About = () => {
       <AboutContainer>
         
         {/* Left Side: ID Badge */}
-        <AboutBadge imageSrc="/image.jpg" />
+        <AboutBadge imageSrc="/image.webp" />
 
         {/* Right Side: Info Content */}
         <AboutContent>

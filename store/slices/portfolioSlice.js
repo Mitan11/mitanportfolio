@@ -1,8 +1,9 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import project1Img from '@/assets/project/project1.png';
-import project2Img from '@/assets/project/project2.png';
-import project3Img from '@/assets/project/project3.png';
 import api from '@/lib/api';
+
+const project1Img = '/projects/project1.webp';
+const project2Img = '/projects/project2.webp';
+const project3Img = '/projects/project3.webp';
 
 const initialState = {
   status: 'idle',
