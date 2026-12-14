@@ -5,6 +5,7 @@ import User from '@/models/User';
 
 import dbConnect from '@/lib/mongodb';
 import GeneralSettings from '@/models/GeneralSettings';
+import revalidatePortfolioCache from '@/lib/revalidatePortfolioCache';
 
 export async function GET(req, { params }) {
   await dbConnect();
@@ -37,6 +38,7 @@ export async function PUT(req, { params }) {
       runValidators: true,
     });
     if (!data) return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
+    revalidatePortfolioCache();
     return NextResponse.json({ success: true, data });
   } catch (error) {
     console.error('API Error:', error.message, error.stack);
@@ -58,6 +60,7 @@ export async function DELETE(req, { params }) {
     const { id } = await params;
     const deleted = await GeneralSettings.deleteOne({ _id: id });
     if (deleted.deletedCount === 0) return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
+    revalidatePortfolioCache();
     return NextResponse.json({ success: true, data: {} });
   } catch (error) {
     console.error('API Error:', error.message, error.stack);

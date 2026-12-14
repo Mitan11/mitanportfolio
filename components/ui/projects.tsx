@@ -184,9 +184,9 @@ export const ProjectCard = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="flex-1 inline-flex items-center justify-center px-4 py-2.5 bg-gray-900 text-white text-sm font-medium rounded-xl hover:bg-[#2563eb] transition-all duration-300 shadow-sm"
+                className="flex-1 min-w-0 inline-flex items-center justify-center px-4 py-2.5 bg-gray-900 text-white text-sm font-medium rounded-xl hover:bg-[#2563eb] transition-all duration-300 shadow-sm"
               >
-                Live Demo
+                <span className="truncate">Live demo: {project.title}</span>
               </a>
             )}
 
@@ -196,7 +196,7 @@ export const ProjectCard = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="flex-1 inline-flex items-center justify-center px-4 py-2.5 bg-white text-gray-900 border border-gray-200 text-sm font-medium rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all duration-300 shadow-sm group/github"
+                className="flex-1 min-w-0 inline-flex items-center justify-center px-4 py-2.5 bg-white text-gray-900 border border-gray-200 text-sm font-medium rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all duration-300 shadow-sm group/github"
               >
                 <svg
                   className="w-4 h-4 mr-2 transition-transform group-hover/github:scale-110"
@@ -209,7 +209,7 @@ export const ProjectCard = ({
                     clipRule="evenodd"
                   />
                 </svg>
-                GitHub
+                <span className="truncate">Source code: {project.title}</span>
               </a>
             )}
           </div>

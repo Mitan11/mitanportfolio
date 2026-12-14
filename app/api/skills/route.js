@@ -5,6 +5,7 @@ import User from '@/models/User';
 
 import dbConnect from '@/lib/mongodb';
 import Skill from '@/models/Skill';
+import revalidatePortfolioCache from '@/lib/revalidatePortfolioCache';
 
 export async function GET() {
   await dbConnect();
@@ -30,6 +31,7 @@ export async function POST(req) {
 
     const body = await req.json();
     const data = await Skill.create(body);
+    revalidatePortfolioCache();
     return NextResponse.json({ success: true, data }, { status: 201 });
   } catch (error) {
     console.error('API Error:', error.message, error.stack);

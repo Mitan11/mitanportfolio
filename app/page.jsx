@@ -7,7 +7,7 @@ import Expertise from '@/models/Expertise';
 import Certification from '@/models/Certification';
 import HomePortfolio from '@/components/HomePortfolio';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function Home() {
   await dbConnect();
