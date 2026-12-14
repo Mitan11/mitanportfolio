@@ -1,9 +1,0 @@
-# *
-User-agent: *
-Allow: /
-
-# Host
-Host: https://mitanportfolio.vercel.app
-
-# Sitemaps
-Sitemap: https://mitanportfolio.vercel.app/sitemap.xml

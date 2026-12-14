@@ -32,8 +32,9 @@ export async function GET() {
         isAdmin: user.isAdmin
       }
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Seeding error:', error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

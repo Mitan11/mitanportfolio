@@ -23,6 +23,11 @@ import {
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 
+const loadProjects = async () => {
+  const res = await axios.get('/api/projects');
+  return res.data.data || [];
+};
+
 export default function AdminProjects() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -37,8 +42,7 @@ export default function AdminProjects() {
 
   const fetchProjects = async () => {
     try {
-      const res = await axios.get('/api/projects');
-      setProjects(res.data.data || []);
+      setProjects(await loadProjects());
     } catch (err) {
       console.error(err);
     } finally {
@@ -47,7 +51,19 @@ export default function AdminProjects() {
   };
 
   useEffect(() => {
-    fetchProjects();
+    let active = true;
+    loadProjects()
+      .then((data) => {
+        if (active) setProjects(data);
+      })
+      .catch((error) => console.error(error))
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSubmit = async (e) => {
@@ -75,7 +91,7 @@ export default function AdminProjects() {
       }
       setIsModalOpen(false);
       fetchProjects();
-    } catch (err) {
+    } catch {
       toast.error('Error saving project');
     } finally {
       setSaving(false);
@@ -88,7 +104,7 @@ export default function AdminProjects() {
         await axios.delete(`/api/projects/${id}`);
         toast.success('Project deleted successfully');
         fetchProjects();
-      } catch (err) {
+      } catch {
         toast.error('Error deleting project');
       }
     }

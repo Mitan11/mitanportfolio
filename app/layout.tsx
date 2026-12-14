@@ -6,6 +6,15 @@ import Skill from "@/models/Skill";
 import Project from "@/models/Project";
 import "./globals.css";
 
+const getShortMetadata = (
+  value: string | null | undefined,
+  fallback: string,
+  maxLength: number
+) => {
+  const trimmed = value?.trim();
+  return trimmed && trimmed.length <= maxLength ? trimmed : fallback;
+};
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -19,9 +28,9 @@ const geistMono = Geist_Mono({
 export async function generateMetadata(): Promise<Metadata> {
   await dbConnect();
   
-  let seoData = {
-    title: "Mitan Tank | Full Stack & Frontend Web Developer | Freelancer Portfolio",
-    description: "Explore the portfolio of Mitan Tank – a Full Stack & Frontend Developer specializing in React, Next.js, JavaScript, and modern web development. Available for freelance projects and collaborations.",
+  const seoData = {
+    title: "Mitan Tank | Full Stack Developer Portfolio",
+    description: "Mitan Tank is a Full Stack Developer specializing in React, Next.js, and JavaScript. Explore projects, technical skills, and web application experience.",
     keywords: [
       "Mitan Tank",
       "Portfolio",
@@ -35,23 +44,22 @@ export async function generateMetadata(): Promise<Metadata> {
       "TypeScript",
       "Web Developer India",
     ],
-    openGraphTitle: "Mitan Tank | Full Stack & Frontend Developer | Freelancer Portfolio",
-    openGraphDescription: "Discover the work of Mitan Tank, expert in full stack and frontend development using React, Next.js, and modern web tech. Browse projects or hire for freelance work.",
-    twitterTitle: "Mitan Tank | Full Stack & Frontend Web Developer",
-    twitterDescription: "Hire Mitan Tank – Full Stack & Frontend Developer skilled in React, Next.js, JavaScript, and responsive web development. Explore portfolio projects and contact today.",
+    openGraphTitle: "Mitan Tank | Full Stack Developer",
+    openGraphDescription: "Explore Mitan Tank's portfolio of React and Next.js projects, technical skills, and full-stack development experience.",
+    twitterTitle: "Mitan Tank | Full Stack Developer",
+    twitterDescription: "Explore Mitan Tank's portfolio, projects, and technical skills in React, Next.js, and JavaScript.",
   };
 
   try {
     const settings = await GeneralSettings.findOne({});
-    if (settings && settings.seo && settings.seo.title) {
-      // Override with DB values if they exist
-      if (settings.seo.title?.trim()) seoData.title = settings.seo.title;
-      if (settings.seo.description?.trim()) seoData.description = settings.seo.description;
+    if (settings?.seo) {
+      seoData.title = getShortMetadata(settings.seo.title, seoData.title, 60);
+      seoData.description = getShortMetadata(settings.seo.description, seoData.description, 160);
       if (settings.seo.keywords && settings.seo.keywords.length > 0) seoData.keywords = settings.seo.keywords;
-      if (settings.seo.openGraphTitle?.trim()) seoData.openGraphTitle = settings.seo.openGraphTitle;
-      if (settings.seo.openGraphDescription?.trim()) seoData.openGraphDescription = settings.seo.openGraphDescription;
-      if (settings.seo.twitterTitle?.trim()) seoData.twitterTitle = settings.seo.twitterTitle;
-      if (settings.seo.twitterDescription?.trim()) seoData.twitterDescription = settings.seo.twitterDescription;
+      seoData.openGraphTitle = getShortMetadata(settings.seo.openGraphTitle, seoData.openGraphTitle, 60);
+      seoData.openGraphDescription = getShortMetadata(settings.seo.openGraphDescription, seoData.openGraphDescription, 160);
+      seoData.twitterTitle = getShortMetadata(settings.seo.twitterTitle, seoData.twitterTitle, 60);
+      seoData.twitterDescription = getShortMetadata(settings.seo.twitterDescription, seoData.twitterDescription, 160);
     }
     
     // Fetch dynamic keywords from skills and projects
@@ -120,10 +128,10 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: "Mitan Tank Portfolio",
       images: [
         {
-          url: "/og-image.png",
-          width: 1200,
-          height: 630,
-          alt: "Mitan Tank Portfolio",
+          url: "/projects/project1.webp",
+          width: 1600,
+          height: 828,
+          alt: "Featured web project by Mitan Tank",
         },
       ],
     },
@@ -133,7 +141,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: seoData.twitterTitle,
       description: seoData.twitterDescription,
       creator: "@mitantank",
-      images: ["/og-image.png"],
+      images: ["/projects/project1.webp"],
     },
 
     robots: {
@@ -181,13 +189,28 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@type": "Person",
-              "name": "Mitan Tank",
-              "url": "https://mitanportfolio.vercel.app",
-              "jobTitle": "Full Stack Developer",
-              "sameAs": [
-                "https://github.com/Mitan11",
-                "https://linkedin.com/in/mitan-tank-986076247"
+              "@graph": [
+                {
+                  "@type": "Person",
+                  "@id": "https://mitanportfolio.vercel.app/#person",
+                  "name": "Mitan Tank",
+                  "url": "https://mitanportfolio.vercel.app",
+                  "jobTitle": "Full Stack Developer",
+                  "sameAs": [
+                    "https://github.com/Mitan11",
+                    "https://linkedin.com/in/mitan-tank-986076247"
+                  ]
+                },
+                {
+                  "@type": "WebSite",
+                  "@id": "https://mitanportfolio.vercel.app/#website",
+                  "name": "Mitan Tank Portfolio",
+                  "url": "https://mitanportfolio.vercel.app",
+                  "publisher": {
+                    "@id": "https://mitanportfolio.vercel.app/#person"
+                  },
+                  "inLanguage": "en-US"
+                }
               ]
             })
           }}

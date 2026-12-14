@@ -11,39 +11,41 @@ import { IconTrash, IconPlus } from '@tabler/icons-react';
 import { toast } from 'sonner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+const loadSettings = async () => {
+  const res = await axios.get('/api/settings');
+  return res.data.data?.[0] || {
+    navbar: { links: [] },
+    hero: {},
+    about: {},
+    expertise: {},
+    experience: {},
+    skills: {},
+    projects: {},
+    certifications: {},
+    contact: { socials: {} },
+    footer: { links: [] },
+  };
+};
+
 export default function AdminSettings() {
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  const fetchSettings = async () => {
-    try {
-      const res = await axios.get('/api/settings');
-      if (res.data.data && res.data.data.length > 0) {
-        setSettings(res.data.data[0]);
-      } else {
-        setSettings({ 
-          navbar: { links: [] }, 
-          hero: {}, 
-          about: {}, 
-          expertise: {},
-          experience: {},
-          skills: {},
-          projects: {},
-          certifications: {},
-          contact: { socials: {} }, 
-          footer: { links: [] } 
-        });
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchSettings();
+    let active = true;
+    loadSettings()
+      .then((data) => {
+        if (active) setSettings(data);
+      })
+      .catch((error) => console.error(error))
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSave = async (e) => {
@@ -67,7 +69,7 @@ export default function AdminSettings() {
         await axios.post('/api/settings', payload);
       }
       toast.success('Settings saved successfully!');
-    } catch (err) {
+    } catch {
       toast.error('Error saving settings.');
     } finally {
       setSaving(false);

@@ -15,6 +15,17 @@ const getCloudinaryImageUrl = (src: string, width: number) => {
   );
 };
 
+interface PortfolioProject {
+  title: string;
+  subtitle: string;
+  description: string;
+  image: string;
+  link?: string;
+  github?: string;
+  features?: string[];
+  techStack?: string[];
+}
+
 interface ProjectsSectionProps {
   id?: string;
   className?: string;
@@ -76,33 +87,20 @@ export const ProjectsHeader = ({
 
 export const ProjectCard = ({
   project,
-  idx,
   onClick,
 }: {
-  project: {
-    title: string;
-    subtitle: string;
-    description: string;
-    image: any;
-    link: string;
-    github: string;
-    features: string[];
-    techStack: string[];
-  };
-  idx: number;
+  project: PortfolioProject;
   onClick?: () => void;
 }) => {
-  const isStaticImage = typeof project.image === "object" && project.image !== null;
-  const imageSrc = isStaticImage ? project.image.src : project.image?.src || project.image;
-  const cloudinaryImageSrc = typeof imageSrc === "string"
-    ? getCloudinaryImageUrl(imageSrc, 1280)
-    : null;
+  const imageSrc = project.image;
+  const cloudinaryImageSrc = getCloudinaryImageUrl(imageSrc, 1280);
   const cardImageSrcSet = cloudinaryImageSrc
     ? [640, 960, 1280].map((width) => {
         const src = getCloudinaryImageUrl(imageSrc, width);
-        return `${src} ${width}w`;
+        return `${src ?? imageSrc} ${width}w`;
       }).join(", ")
     : undefined;
+  const techStack = project.techStack || [];
 
   return (
     <motion.div
@@ -120,15 +118,17 @@ export const ProjectCard = ({
         <div className="w-full relative rounded-2xl overflow-hidden shadow-sm bg-gray-100 aspect-video group-hover:shadow-lg transition-all duration-500">
           <div className="absolute inset-0 bg-[#2563eb]/10 mix-blend-overlay group-hover:opacity-0 transition-opacity duration-700 z-10 pointer-events-none"></div>
 
-          {isStaticImage || (typeof imageSrc === "string" && imageSrc.startsWith("/")) ? (
+          {imageSrc.startsWith("/") ? (
             <Image
-              src={isStaticImage ? project.image : imageSrc}
+              src={imageSrc}
               alt={project.title}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
               className="object-cover group-hover:scale-105 transition-transform duration-700"
             />
           ) : (
+            // Cloudinary URLs are already transformed and responsive via srcSet.
+            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={cloudinaryImageSrc || imageSrc}
               srcSet={cardImageSrcSet}
@@ -162,7 +162,7 @@ export const ProjectCard = ({
           </div>
 
           <div className="flex flex-wrap gap-2 mb-6 mt-auto">
-            {project.techStack.slice(0, 4).map((tech, i) => (
+            {techStack.slice(0, 4).map((tech, i) => (
               <span
                 key={i}
                 className="px-2.5 py-1 text-[11px] font-medium text-gray-600 bg-gray-50 border border-gray-200 rounded-md transition-colors"
@@ -170,9 +170,9 @@ export const ProjectCard = ({
                 {tech}
               </span>
             ))}
-            {project.techStack.length > 4 && (
+            {techStack.length > 4 && (
               <span className="px-2.5 py-1 text-[11px] font-medium text-gray-500 bg-gray-50 border border-gray-100 rounded-md">
-                +{project.techStack.length - 4} more
+                +{techStack.length - 4} more
               </span>
             )}
           </div>
@@ -219,26 +219,25 @@ export const ProjectCard = ({
   );
 };
 
-export const ProjectModalContent = ({ project }: { project: any }) => {
-  const isStaticImage = typeof project.image === "object" && project.image !== null;
-  const imageSrc = isStaticImage ? project.image.src : project.image?.src || project.image;
-  const cloudinaryImageSrc = typeof imageSrc === "string"
-    ? getCloudinaryImageUrl(imageSrc, 1600)
-    : null;
+export const ProjectModalContent = ({ project }: { project: PortfolioProject }) => {
+  const imageSrc = project.image;
+  const cloudinaryImageSrc = getCloudinaryImageUrl(imageSrc, 1600);
 
   return (
     <div className="flex flex-col gap-6 w-full text-left">
       <div className="w-full relative rounded-[1.5rem] overflow-hidden bg-gray-100 shadow-sm border border-gray-100">
-        {isStaticImage ? (
+        {imageSrc.startsWith("/") ? (
           <Image
-            src={project.image}
+            src={imageSrc}
             alt={project.title}
-            width={project.image.width}
-            height={project.image.height}
+            width={1600}
+            height={828}
             sizes="(max-width: 700px) 100vw, 700px"
             className="w-full h-auto object-cover max-h-[350px]"
           />
         ) : (
+          // Keep the Cloudinary-transformed source to avoid reprocessing it through Next.
+          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={cloudinaryImageSrc || imageSrc}
             alt={project.title}

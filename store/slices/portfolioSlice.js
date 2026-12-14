@@ -1,5 +1,4 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import api from '@/lib/api';
+import { createSlice } from '@reduxjs/toolkit';
 
 const project1Img = '/projects/project1.webp';
 const project2Img = '/projects/project2.webp';
@@ -226,44 +225,42 @@ const initialState = {
   }
 };
 
-export const fetchPortfolioData = createAsyncThunk(
-  'portfolio/fetchAll',
-  async (_, { rejectWithValue }) => {
-    try {
-      const [
-        settingsRes,
-        projectsRes,
-        experiencesRes,
-        skillsRes,
-        expertiseRes,
-        certificationsRes
-      ] = await Promise.all([
-        api.get('/settings'),
-        api.get('/projects'),
-        api.get('/experiences'),
-        api.get('/skills'),
-        api.get('/expertise'),
-        api.get('/certifications')
-      ]);
+const applyPortfolioData = (state, data) => {
+  const { settings, projects, experiences, skills, expertise, certifications } = data;
 
-      return {
-        settings: settingsRes.data.data?.[0] || null, // Assuming Settings is a single document
-        projects: projectsRes.data.data || [],
-        experiences: experiencesRes.data.data || [],
-        skills: skillsRes.data.data || [],
-        expertise: expertiseRes.data.data || [],
-        certifications: certificationsRes.data.data || []
-      };
-    } catch (error) {
-      return rejectWithValue(error.response?.data || error.message);
+  if (settings) {
+    if (settings.navbar) {
+      state.navbar = { ...state.navbar, ...settings.navbar };
+      if (!settings.navbar.links || settings.navbar.links.length === 0) {
+        state.navbar.links = initialState.navbar.links;
+      }
     }
+    if (settings.hero) state.hero = { ...state.hero, ...settings.hero };
+    if (settings.about) state.about = { ...state.about, ...settings.about };
+    if (settings.expertise) state.expertise = { ...state.expertise, ...settings.expertise };
+    if (settings.experience) state.experience = { ...state.experience, ...settings.experience };
+    if (settings.skills) state.skills = { ...state.skills, ...settings.skills };
+    if (settings.projects) state.projects = { ...state.projects, ...settings.projects };
+    if (settings.certifications) state.certifications = { ...state.certifications, ...settings.certifications };
+    if (settings.contact) state.contact = { ...state.contact, ...settings.contact };
+    if (settings.footer) state.footer = { ...state.footer, ...settings.footer };
   }
-);
+
+  if (Array.isArray(projects)) state.projects.list = projects;
+  if (Array.isArray(experiences)) state.experience.list = experiences;
+  if (Array.isArray(skills)) state.skills.list = skills;
+  if (Array.isArray(expertise)) state.expertise.cards = expertise;
+  if (Array.isArray(certifications)) state.certifications.list = certifications;
+};
 
 const portfolioSlice = createSlice({
   name: 'portfolio',
   initialState,
   reducers: {
+    initializePortfolio: (state, action) => {
+      state.status = 'succeeded';
+      applyPortfolioData(state, action.payload);
+    },
     // Actions can be added here if we want dynamic updating from an admin panel later
     updateSection: (state, action) => {
       const { section, data } = action.payload;
@@ -272,41 +269,8 @@ const portfolioSlice = createSlice({
       }
     }
   },
-  extraReducers: (builder) => {
-    builder
-      .addCase(fetchPortfolioData.pending, (state) => {
-        state.status = 'loading';
-      })
-      .addCase(fetchPortfolioData.fulfilled, (state, action) => {
-        state.status = 'succeeded';
-        const { settings, projects, experiences, skills, expertise, certifications } = action.payload;
-
-        if (settings) {
-          if (settings.navbar) {
-            state.navbar = { ...state.navbar, ...settings.navbar };
-            if (!settings.navbar.links || settings.navbar.links.length === 0) {
-              state.navbar.links = initialState.navbar.links;
-            }
-          }
-          if (settings.hero) state.hero = { ...state.hero, ...settings.hero };
-          if (settings.about) state.about = { ...state.about, ...settings.about };
-          if (settings.contact) state.contact = { ...state.contact, ...settings.contact };
-          if (settings.footer) state.footer = { ...state.footer, ...settings.footer };
-        }
-
-        if (projects && projects.length > 0) state.projects.list = projects;
-        if (experiences && experiences.length > 0) state.experience.list = experiences;
-        if (skills && skills.length > 0) state.skills.list = skills;
-        if (expertise && expertise.length > 0) state.expertise.cards = expertise;
-        if (certifications && certifications.length > 0) state.certifications.list = certifications;
-      })
-      .addCase(fetchPortfolioData.rejected, (state, action) => {
-        state.status = 'failed';
-        state.error = action.payload;
-      });
-  }
 });
 
-export const { updateSection } = portfolioSlice.actions;
+export const { initializePortfolio, updateSection } = portfolioSlice.actions;
 
 export default portfolioSlice.reducer;

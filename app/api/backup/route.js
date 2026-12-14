@@ -10,7 +10,7 @@ import GeneralSettings from '@/models/GeneralSettings';
 import Project from '@/models/Project';
 import Skill from '@/models/Skill';
 
-export async function GET(request) {
+export async function GET() {
   await dbConnect();
   try {
     const cookieStore = await cookies();

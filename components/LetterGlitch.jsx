@@ -15,7 +15,6 @@ const LetterGlitch = ({
   const letters = useRef([]);
   const grid = useRef({ columns: 0, rows: 0 });
   const context = useRef(null);
-  const lastGlitchTime = useRef(Date.now());
 
   const lettersAndSymbols = Array.from(characters);
 
@@ -156,26 +155,27 @@ const LetterGlitch = ({
     }
   };
 
-  const animate = () => {
-    const now = Date.now();
-    if (now - lastGlitchTime.current >= glitchSpeed) {
-      updateLetters();
-      drawLetters();
-      lastGlitchTime.current = now;
-    }
-
-    if (smooth) {
-      handleSmoothTransitions();
-    }
-
-    animationRef.current = requestAnimationFrame(animate);
-  };
-
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
     context.current = canvas.getContext('2d');
+    let lastGlitchTime = performance.now();
+    const animate = () => {
+      const now = performance.now();
+      if (now - lastGlitchTime >= glitchSpeed) {
+        updateLetters();
+        drawLetters();
+        lastGlitchTime = now;
+      }
+
+      if (smooth) {
+        handleSmoothTransitions();
+      }
+
+      animationRef.current = requestAnimationFrame(animate);
+    };
+
     resizeCanvas();
     animate();
 

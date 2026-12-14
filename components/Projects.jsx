@@ -11,8 +11,6 @@ import {
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
 } from '@/components/ui/dialog';
 
 const Projects = () => {
@@ -33,7 +31,6 @@ const Projects = () => {
             <ProjectCard 
               key={idx} 
               project={project} 
-              idx={idx} 
               onClick={() => setSelectedProject(project)}
             />
           ))}

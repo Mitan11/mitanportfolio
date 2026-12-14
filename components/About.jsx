@@ -22,7 +22,7 @@ const About = () => {
 
         {/* Right Side: Info Content */}
         <AboutContent>
-          <h2 className="text-4xl md:text-5xl text-black mb-4">{aboutData.title}</h2>
+          <h2 className="text-4xl md:text-5xl text-black mb-4">About Me</h2>
           <p className="text-lg mb-12 leading-relaxed max-w-3xl text-blue-50">
             Hi, my name is <span className="text-black text-xl mx-1 tracking-wide uppercase">{aboutData.name}</span>, {aboutData.description}
           </p>

@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 interface ContactSectionProps {
   id?: string;
-  containerRef?: React.RefObject<HTMLElement>;
+  containerRef?: React.Ref<HTMLElement>;
   className?: string;
   children: React.ReactNode;
 }
@@ -14,7 +14,7 @@ export const ContactSection = ({ id = "contact", containerRef, className, childr
   return (
     <section
       id={id}
-      ref={containerRef as any}
+      ref={containerRef}
       className={cn("bg-[#050505] w-full min-h-screen relative overflow-hidden flex items-end pt-32 pb-0 md:pb-0 border-t border-white/5", className)}
     >
       {children}
@@ -48,12 +48,19 @@ export const ContactContainer = ({ children }: { children: React.ReactNode }) =>
   );
 };
 
+interface ContactSocials {
+  linkedin?: string;
+  facebook?: string;
+  instagram?: string;
+  github?: string;
+}
+
 export const ContactSidebar = ({ socials = {
   linkedin: "https://linkedin.com",
   facebook: "https://facebook.com",
   instagram: "https://instagram.com",
   github: "https://github.com/shajith23"
-}, email, phone, location }: { socials?: any, email?: string, phone?: string, location?: string }) => {
+}, email, location }: { socials?: ContactSocials, email?: string, location?: string }) => {
   return (
     <motion.div
       initial={{ opacity: 0, x: -50 }}

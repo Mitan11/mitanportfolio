@@ -23,6 +23,11 @@ import {
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 
+const loadExperiences = async () => {
+  const res = await axios.get('/api/experiences');
+  return res.data.data || [];
+};
+
 export default function AdminExperience() {
   const [experiences, setExperiences] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -36,8 +41,7 @@ export default function AdminExperience() {
 
   const fetchExperiences = async () => {
     try {
-      const res = await axios.get('/api/experiences');
-      setExperiences(res.data.data || []);
+      setExperiences(await loadExperiences());
     } catch (err) {
       console.error(err);
     } finally {
@@ -46,7 +50,19 @@ export default function AdminExperience() {
   };
 
   useEffect(() => {
-    fetchExperiences();
+    let active = true;
+    loadExperiences()
+      .then((data) => {
+        if (active) setExperiences(data);
+      })
+      .catch((error) => console.error(error))
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSubmit = async (e) => {
@@ -67,7 +83,7 @@ export default function AdminExperience() {
       }
       setIsModalOpen(false);
       fetchExperiences();
-    } catch (err) {
+    } catch {
       toast.error('Error saving experience');
     } finally {
       setSaving(false);
@@ -80,7 +96,7 @@ export default function AdminExperience() {
         await axios.delete(`/api/experiences/${id}`);
         toast.success('Experience deleted successfully');
         fetchExperiences();
-      } catch (err) {
+      } catch {
         toast.error('Error deleting experience');
       }
     }

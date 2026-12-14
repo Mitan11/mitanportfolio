@@ -23,6 +23,11 @@ import {
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 
+const loadSkills = async () => {
+  const res = await axios.get('/api/skills');
+  return res.data.data || [];
+};
+
 export default function AdminSkills() {
   const [skills, setSkills] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -36,8 +41,7 @@ export default function AdminSkills() {
 
   const fetchSkills = async () => {
     try {
-      const res = await axios.get('/api/skills');
-      setSkills(res.data.data || []);
+      setSkills(await loadSkills());
     } catch (err) {
       console.error(err);
     } finally {
@@ -46,7 +50,19 @@ export default function AdminSkills() {
   };
 
   useEffect(() => {
-    fetchSkills();
+    let active = true;
+    loadSkills()
+      .then((data) => {
+        if (active) setSkills(data);
+      })
+      .catch((error) => console.error(error))
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSubmit = async (e) => {
@@ -67,7 +83,7 @@ export default function AdminSkills() {
       }
       setIsModalOpen(false);
       fetchSkills();
-    } catch (err) {
+    } catch {
       toast.error('Error saving skills');
     } finally {
       setSaving(false);
@@ -80,7 +96,7 @@ export default function AdminSkills() {
         await axios.delete(`/api/skills/${id}`);
         toast.success('Skill category deleted successfully');
         fetchSkills();
-      } catch (err) {
+      } catch {
         toast.error('Error deleting skills');
       }
     }

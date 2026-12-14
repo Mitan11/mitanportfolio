@@ -23,6 +23,11 @@ import {
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 
+const loadExpertise = async () => {
+  const res = await axios.get('/api/expertise');
+  return res.data.data || [];
+};
+
 export default function AdminExpertise() {
   const [expertiseList, setExpertiseList] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -36,8 +41,7 @@ export default function AdminExpertise() {
 
   const fetchExpertise = async () => {
     try {
-      const res = await axios.get('/api/expertise');
-      setExpertiseList(res.data.data || []);
+      setExpertiseList(await loadExpertise());
     } catch (err) {
       console.error(err);
     } finally {
@@ -46,7 +50,19 @@ export default function AdminExpertise() {
   };
 
   useEffect(() => {
-    fetchExpertise();
+    let active = true;
+    loadExpertise()
+      .then((data) => {
+        if (active) setExpertiseList(data);
+      })
+      .catch((error) => console.error(error))
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSubmit = async (e) => {
@@ -62,7 +78,7 @@ export default function AdminExpertise() {
       }
       setIsModalOpen(false);
       fetchExpertise();
-    } catch (err) {
+    } catch {
       toast.error('Error saving expertise card');
     } finally {
       setSaving(false);
@@ -75,7 +91,7 @@ export default function AdminExpertise() {
         await axios.delete(`/api/expertise/${id}`);
         toast.success('Expertise card deleted successfully');
         fetchExpertise();
-      } catch (err) {
+      } catch {
         toast.error('Error deleting expertise card');
       }
     }

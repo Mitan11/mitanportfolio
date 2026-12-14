@@ -110,7 +110,7 @@ const Contact = () => {
       } else {
         throw new Error(data.error || data.message || "Something went wrong.");
       }
-    } catch (error) {
+    } catch {
       console.error("Error submitting form. (PII redacted)");
       toast.error("Error sending message. Please try again later.");
     } finally {
@@ -128,7 +128,7 @@ const Contact = () => {
         <ContactFormCard>
           <ContactFormHeader formHeading={contactData.formHeading} />
 
-          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-10 md:gap-14 w-full">
+          <form autoComplete="on" onSubmit={handleSubmit} noValidate className="flex flex-col gap-10 md:gap-14 w-full">
             <fieldset disabled={isSubmitting} className="flex flex-col gap-10 md:gap-14 w-full border-none p-0 m-0 disabled:opacity-60 transition-opacity duration-300">
               <div className="flex flex-col lg:flex-row gap-10 md:gap-14 w-full">
               
@@ -139,6 +139,8 @@ const Contact = () => {
                     <input 
                       type="text" 
                       id="firstName" 
+                      name="given-name"
+                      autoComplete="given-name"
                       value={formData.firstName}
                       onChange={handleChange}
                       placeholder="First Name" 
@@ -150,6 +152,8 @@ const Contact = () => {
                     <input 
                       type="text" 
                       id="lastName" 
+                      name="family-name"
+                      autoComplete="family-name"
                       value={formData.lastName}
                       onChange={handleChange}
                       placeholder="Last Name" 
@@ -162,6 +166,8 @@ const Contact = () => {
                   <input 
                     type="email" 
                     id="email" 
+                    name="email"
+                    autoComplete="email"
                     value={formData.email}
                     onChange={handleChange}
                     placeholder="Email Address" 
@@ -173,6 +179,8 @@ const Contact = () => {
                   <input 
                     type="text" 
                     id="region" 
+                    name="tel-country-code"
+                    autoComplete="tel-country-code"
                     value={formData.region}
                     onChange={handleChange}
                     placeholder="+91" 
@@ -183,6 +191,8 @@ const Contact = () => {
                     <input 
                       type="tel" 
                       id="phone" 
+                      name="tel-national"
+                      autoComplete="tel-national"
                       value={formData.phone}
                       onChange={handleChange}
                       placeholder="Mobile No (10 digits)" 
@@ -199,6 +209,8 @@ const Contact = () => {
                 <div className="relative h-full flex flex-col">
                   <textarea 
                     id="message" 
+                    name="message"
+                    autoComplete="off"
                     value={formData.message}
                     onChange={handleChange}
                     placeholder="Tell me about your project..." 

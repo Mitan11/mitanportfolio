@@ -23,6 +23,11 @@ import {
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 
+const loadCertifications = async () => {
+  const res = await axios.get('/api/certifications');
+  return res.data.data || [];
+};
+
 export default function AdminCertifications() {
   const [certifications, setCertifications] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -36,8 +41,7 @@ export default function AdminCertifications() {
 
   const fetchCerts = async () => {
     try {
-      const res = await axios.get('/api/certifications');
-      setCertifications(res.data.data || []);
+      setCertifications(await loadCertifications());
     } catch (err) {
       console.error(err);
     } finally {
@@ -46,7 +50,19 @@ export default function AdminCertifications() {
   };
 
   useEffect(() => {
-    fetchCerts();
+    let active = true;
+    loadCertifications()
+      .then((data) => {
+        if (active) setCertifications(data);
+      })
+      .catch((error) => console.error(error))
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSubmit = async (e) => {
@@ -62,7 +78,7 @@ export default function AdminCertifications() {
       }
       setIsModalOpen(false);
       fetchCerts();
-    } catch (err) {
+    } catch {
       toast.error('Error saving certification');
     } finally {
       setSaving(false);
@@ -75,7 +91,7 @@ export default function AdminCertifications() {
         await axios.delete(`/api/certifications/${id}`);
         toast.success('Certification deleted successfully');
         fetchCerts();
-      } catch (err) {
+      } catch {
         toast.error('Error deleting certification');
       }
     }

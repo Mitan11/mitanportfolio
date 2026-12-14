@@ -14,8 +14,17 @@ import { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { useSelector } from "react-redux";
 
+interface PortfolioRootState {
+  portfolio: {
+    navbar: {
+      links: string[];
+      resumeLink: string;
+    };
+  };
+}
+
 export default function NavbarDemo() {
-  const navbarData = useSelector((state: any) => state.portfolio.navbar);
+  const navbarData = useSelector((state: PortfolioRootState) => state.portfolio.navbar);
   const navLinks = navbarData.links;
   const navItems = navLinks.map((link: string) => ({ name: link, link: `#${link.toLowerCase()}` }));
 

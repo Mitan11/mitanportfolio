@@ -1,8 +1,18 @@
 import { configureStore } from '@reduxjs/toolkit';
-import portfolioReducer from './slices/portfolioSlice';
+import portfolioReducer, { initializePortfolio } from './slices/portfolioSlice';
 
-export const store = configureStore({
-  reducer: {
-    portfolio: portfolioReducer,
-  },
-});
+export function createPortfolioStore(initialPortfolioData) {
+  const portfolioStore = configureStore({
+    reducer: {
+      portfolio: portfolioReducer,
+    },
+  });
+
+  if (initialPortfolioData) {
+    portfolioStore.dispatch(initializePortfolio(initialPortfolioData));
+  }
+
+  return portfolioStore;
+}
+
+export const store = createPortfolioStore();

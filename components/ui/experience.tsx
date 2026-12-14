@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 interface ExperienceSectionProps {
   id?: string;
-  containerRef?: React.RefObject<HTMLElement>;
+  containerRef?: React.Ref<HTMLElement>;
   className?: string;
   children: React.ReactNode;
 }
@@ -14,7 +14,7 @@ export const ExperienceSection = ({ id = "experience", containerRef, className, 
   return (
     <section
       id={id}
-      ref={containerRef as any}
+      ref={containerRef}
       className={cn("bg-[#050505] w-full min-h-screen relative overflow-hidden py-32 border-t border-white/5", className)}
     >
       {children}
@@ -38,15 +38,15 @@ export const ExperienceBackground = ({ yTransform, heading = "EXPERIENCE" }: Exp
           style={{ y: yTransform }}
           className="absolute top-32 left-0 w-full flex justify-center items-center overflow-hidden pointer-events-none z-0"
         >
-          <h2 className="text-[12vw] leading-[0.8] text-white/[0.02] uppercase tracking-tighter select-none font-black text-center w-full">
+          <div aria-hidden="true" className="text-[12vw] leading-[0.8] text-white/[0.02] uppercase tracking-tighter select-none font-black text-center w-full">
             {heading}
-          </h2>
+          </div>
         </motion.div>
       ) : (
         <div className="absolute top-32 left-0 w-full flex justify-center items-center overflow-hidden pointer-events-none z-0">
-          <h2 className="text-[12vw] leading-[0.8] text-white/[0.02] uppercase tracking-tighter select-none font-black text-center w-full">
+          <div aria-hidden="true" className="text-[12vw] leading-[0.8] text-white/[0.02] uppercase tracking-tighter select-none font-black text-center w-full">
             {heading}
-          </h2>
+          </div>
         </div>
       )}
     </>
@@ -57,22 +57,22 @@ export const ExperienceHeader = ({ title = "My Journey" }: { title?: string }) =
   return (
     <div className="flex items-center gap-4 mb-20 md:mb-32">
       <span className="w-12 h-[2px] bg-gradient-to-r from-purple-500 to-[#2563eb]"></span>
-      <span className="text-sm tracking-[0.2em] uppercase text-white/70 font-medium">
+      <h2 className="text-sm tracking-[0.2em] uppercase text-white/70 font-medium">
         {title}
-      </span>
+      </h2>
     </div>
   );
 };
 
 interface ExperienceTimelineProps {
-  timelineRef?: React.RefObject<HTMLDivElement>;
+  timelineRef?: React.Ref<HTMLDivElement>;
   lineScroll?: MotionValue<number>;
   children: React.ReactNode;
 }
 
 export const ExperienceTimeline = ({ timelineRef, lineScroll, children }: ExperienceTimelineProps) => {
   return (
-    <div ref={timelineRef as any} className="relative w-full flex flex-col gap-12 md:gap-24">
+    <div ref={timelineRef} className="relative w-full flex flex-col gap-12 md:gap-24">
       <div className="absolute left-[27px] md:left-1/2 top-0 bottom-0 w-[2px] bg-white/[0.05] -translate-x-1/2 rounded-full"></div>
 
       {lineScroll && (
